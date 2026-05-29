@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RiskLens — Functional Safety & SOTIF Analysis</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap');
+
+:root {
+  --bg: #1c1a18;
+  --surface: #252320;
+  --surface2: #2e2c28;
+  --surface3: #383530;
+  --border: #46433d;
+  --border2: #5a5750;
+  --accent: #d4783a;
+  --accent2: #c26830;
+  --accent3: #f0a878;
+  --accent-soft: rgba(212,120,58,0.12);
+  --green: #5eeb8f;
+  --yellow: #fcd34d;
+  --orange: #fdba74;
+  --red: #fc8181;
+  --grey: #9ca3af;
+  --text: #f5f0e8;
+  --text2: #ddd8ce;
+  --text3: #a89f92;
+  --text4: #7a7268;
+  --cream: #faf6f0;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  min-height: 100vh;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 60% 35% at 10% 0%, rgba(201,107,42,0.06) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 25% at 90% 100%, rgba(184,92,30,0.04) 0%, transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.wrap {
+  position: relative;
+  z-index: 1;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 40px 36px;
+}
+
+/* ── Header ── */
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 36px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.brand { display: flex; align-items: center; gap: 14px; }
+
+.brand-icon {
+  width: 44px; height: 44px;
+  background: linear-gradient(135deg, #2a2218, #1e1a12);
+  border: 1px solid rgba(201,107,42,0.35);
+  border-radius: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 16px rgba(201,107,42,0.2), inset 0 1px 0 rgba(245,240,232,0.05);
+  flex-shrink: 0;
+}
+
+.brand-name { font-size: 17px; font-weight: 700; color: var(--text); letter-spacing: -0.2px; }
+.brand-name span { color: var(--accent3); }
+.brand-sub {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: #a89f92;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-top: 3px;
+}
+
+.header-right { display: flex; gap: 8px; }
+
+.pill {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  padding: 5px 12px;
+  border-radius: 100px;
+  border: 1px solid var(--border2);
+  color: var(--text3);
+  background: var(--surface);
+  letter-spacing: 0.5px;
+  color: #a89f92;
+}
+.pill.hi {
+  border-color: rgba(201,107,42,0.4);
+  color: var(--accent3);
+  background: rgba(201,107,42,0.08);
+}
+
+/* ── Input section ── */
+.input-section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 22px 26px;
+  margin-bottom: 20px;
+}
+
+.lbl {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: #a89f92;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.lbl::before { content:''; width:3px; height:3px; background:var(--accent); border-radius:50%; flex-shrink:0; }
+
+.sgrid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 9px;
+  margin-bottom: 18px;
+}
+
+.scn {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: #a89f92;
+  padding: 12px 13px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 10px;
+  transition: all 0.2s;
+  line-height: 1.5;
+}
+.scn:hover { border-color: var(--border2); color: var(--text2); background: var(--surface3); }
+.scn.active {
+  border-color: var(--accent);
+  color: var(--text);
+  background: rgba(201,107,42,0.1);
+  box-shadow: 0 0 0 1px rgba(201,107,42,0.15);
+}
+
+.scn-num {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  color: var(--accent);
+  display: block;
+  margin-bottom: 5px;
+  letter-spacing: 1px;
+  opacity: 0.7;
+}
+.scn.active .scn-num { opacity: 1; }
+
+textarea {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 13px 16px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  border-radius: 10px;
+  resize: vertical;
+  min-height: 72px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  line-height: 1.65;
+}
+textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(201,107,42,0.1); }
+textarea::placeholder { color: var(--text4); }
+
+/* ── Tab bar ── */
+.tab-bar { margin-bottom: 14px; }
+
+.tabs {
+  display: flex;
+  gap: 3px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 4px;
+  width: fit-content;
+}
+
+.tab {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 9px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  color: #a89f92;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.tab:hover { color: var(--text2); background: var(--surface2); }
+.tab.active {
+  background: var(--accent2);
+  color: var(--cream);
+  box-shadow: 0 2px 10px rgba(184,92,30,0.35);
+}
+.tab-icon { font-size: 13px; }
+
+/* ── Gen row ── */
+.gen-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 26px;
+}
+
+.gbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  background: var(--accent2);
+  color: var(--cream);
+  border: none;
+  padding: 11px 24px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: 9px;
+  transition: all 0.2s;
+  box-shadow: 0 2px 10px rgba(184,92,30,0.3);
+}
+.gbtn:hover:not(:disabled) {
+  background: var(--accent);
+  transform: translateY(-1px);
+  box-shadow: 0 5px 20px rgba(201,107,42,0.4);
+}
+.gbtn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+
+.spin {
+  width: 14px; height: 14px;
+  border: 2px solid rgba(245,240,232,0.3);
+  border-top-color: var(--cream);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  display: none;
+}
+.gbtn.loading .spin { display: block; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.status {
+  font-family: 'DM Mono', monospace;
+  font-size: 11.5px;
+  color: #a89f92;
+  letter-spacing: 0.3px;
+  transition: color 0.3s;
+}
+.status.on { color: var(--accent3); }
+.status.ok { color: var(--green); }
+.status.err { color: var(--red); }
+
+/* ── Error ── */
+.ebox {
+  background: rgba(248,113,113,0.06);
+  border: 1px solid rgba(248,113,113,0.2);
+  border-radius: 10px;
+  padding: 14px 18px;
+  font-size: 13.5px;
+  color: #fca5a5;
+  margin-bottom: 18px;
+  display: none;
+  line-height: 1.7;
+}
+.ebox.show { display: block; }
+
+/* ── Tab content ── */
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* ── Output ── */
+.out { display: none; animation: fi 0.3s ease; }
+.out.show { display: block; }
+@keyframes fi { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+
+.out-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 18px;
+}
+.out-title { font-size: 17px; font-weight: 700; color: var(--text); letter-spacing: -0.2px; }
+.out-meta {
+  font-family: 'DM Mono', monospace;
+  font-size: 10.5px;
+  color: #a89f92;
+  margin-top: 5px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.out-meta-dot { width: 5px; height: 5px; background: var(--green); border-radius: 50%; display:inline-block; flex-shrink:0; }
+
+.cpbtn {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  color: var(--text3);
+  padding: 7px 14px;
+  cursor: pointer;
+  border-radius: 7px;
+  transition: all 0.2s;
+  white-space: nowrap;
+  letter-spacing: 0.5px;
+}
+.cpbtn:hover { border-color: var(--accent); color: var(--accent3); background: var(--accent-soft); }
+
+/* ── Scenario callout ── */
+.scenario-callout {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  padding: 12px 18px;
+  margin-bottom: 16px;
+  font-size: 13.5px;
+  color: #ddd8ce;
+  line-height: 1.65;
+  display: none;
+}
+.scenario-callout strong {
+  font-family: 'DM Mono', monospace;
+  font-size: 9.5px;
+  letter-spacing: 1.2px;
+  color: var(--text3);
+  text-transform: uppercase;
+  display: block;
+  margin-bottom: 5px;
+}
+
+/* ── Summary cards ── */
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.scard {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px 18px;
+  position: relative;
+  overflow: hidden;
+}
+.scard::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--accent);
+  opacity: 0.5;
+}
+.scard.red::before { background: var(--red); opacity: 0.7; }
+.scard.orange::before { background: var(--orange); opacity: 0.6; }
+.scard.green::before { background: var(--green); opacity: 0.5; }
+
+.card-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  color: #a89f92;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.card-value { font-size: 30px; font-weight: 800; color: var(--text); line-height: 1; letter-spacing: -1px; }
+.card-value.red { color: var(--red); }
+.card-value.orange { color: var(--orange); }
+.card-value.green { color: var(--green); }
+
+/* ── Table ── */
+.twrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 18px;
+  background: var(--surface);
+  box-shadow: 0 2px 16px rgba(0,0,0,0.25);
+}
+
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+
+thead tr {
+  background: var(--surface2);
+  border-bottom: 1px solid var(--border2);
+}
+
+th {
+  font-family: 'DM Mono', monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.8px;
+  color: #d4c8b8;
+  padding: 13px 15px;
+  text-align: left;
+  white-space: nowrap;
+  font-weight: 500;
+  text-transform: uppercase;
+  position: relative;
+  cursor: help;
+  user-select: none;
+}
+
+/* Tooltip */
+th .tip {
+  visibility: hidden;
+  opacity: 0;
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  min-width: 260px;
+  max-width: 320px;
+  background: #2d2c29;
+  border: 1px solid var(--border2);
+  border-radius: 10px;
+  padding: 12px 15px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  color: #ddd8ce;
+  letter-spacing: 0;
+  text-transform: none;
+  font-weight: 400;
+  line-height: 1.65;
+  z-index: 100;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+  transition: opacity 0.15s, visibility 0.15s;
+  pointer-events: none;
+  white-space: normal;
+}
+th .tip strong {
+  display: block;
+  color: var(--accent3);
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.5px;
+  margin-bottom: 5px;
+}
+th:hover .tip { visibility: visible; opacity: 1; }
+th:nth-last-child(-n+4) .tip { left: auto; right: 0; }
+
+tbody tr { border-bottom: 1px solid var(--border); transition: background 0.12s; }
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: rgba(201,107,42,0.04); }
+
+td { padding: 14px 15px; vertical-align: top; line-height: 1.7; color: var(--text2); font-size: 13.5px; }
+td.bold { font-weight: 600; color: var(--text); }
+td.rat { color: #b5afa6; font-size: 12.5px; min-width: 150px; }
+td.rc { font-family: 'DM Mono', monospace; font-weight: 700; text-align: center; color: var(--text); font-size: 14px; }
+td.center { text-align: center; vertical-align: middle; }
+
+/* ASIL row left border */
+tr.asil-D td:first-child { border-left: 3px solid #f87171; }
+tr.asil-C td:first-child { border-left: 3px solid #fb923c; }
+tr.asil-B td:first-child { border-left: 3px solid #facc15; }
+tr.asil-A td:first-child { border-left: 3px solid #4ade80; }
+tr.asil-QM td:first-child { border-left: 3px solid #4b5563; }
+
+/* ── Badges ── */
+.ab {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+.aD { background:rgba(248,113,113,0.15); color:#f87171; border:1px solid rgba(248,113,113,0.3); }
+.aC { background:rgba(251,146,60,0.15); color:#fb923c; border:1px solid rgba(251,146,60,0.3); }
+.aB { background:rgba(250,204,21,0.15); color:#facc15; border:1px solid rgba(250,204,21,0.3); }
+.aA { background:rgba(74,222,128,0.15); color:#4ade80; border:1px solid rgba(74,222,128,0.3); }
+.aQM { background:rgba(107,114,128,0.12); color:#9ca3af; border:1px solid rgba(107,114,128,0.25); }
+
+.known { background:rgba(74,222,128,0.1); color:#4ade80; border:1px solid rgba(74,222,128,0.25); display:inline-block; padding:3px 9px; border-radius:6px; font-family:'DM Mono',monospace; font-size:10px; font-weight:600; }
+.unknown { background:rgba(251,146,60,0.1); color:#fb923c; border:1px solid rgba(251,146,60,0.25); display:inline-block; padding:3px 9px; border-radius:6px; font-family:'DM Mono',monospace; font-size:10px; font-weight:600; }
+
+.risk-H { display:inline-block; padding:3px 9px; border-radius:6px; background:rgba(248,113,113,0.1); color:#f87171; border:1px solid rgba(248,113,113,0.2); font-family:'DM Mono',monospace; font-size:10px; font-weight:700; }
+.risk-M { display:inline-block; padding:3px 9px; border-radius:6px; background:rgba(251,146,60,0.1); color:#fb923c; border:1px solid rgba(251,146,60,0.2); font-family:'DM Mono',monospace; font-size:10px; font-weight:700; }
+.risk-L { display:inline-block; padding:3px 9px; border-radius:6px; background:rgba(74,222,128,0.1); color:#4ade80; border:1px solid rgba(74,222,128,0.2); font-family:'DM Mono',monospace; font-size:10px; font-weight:700; }
+
+.layer-E { background:rgba(196,180,154,0.1); color:#c4b49a; border:1px solid rgba(196,180,154,0.2); display:inline-block; padding:3px 8px; border-radius:5px; font-size:10px; font-family:'DM Mono',monospace; font-weight:600; }
+.layer-S { background:rgba(250,204,21,0.1); color:#facc15; border:1px solid rgba(250,204,21,0.2); display:inline-block; padding:3px 8px; border-radius:5px; font-size:10px; font-family:'DM Mono',monospace; font-weight:600; }
+.layer-H { background:rgba(251,146,60,0.1); color:#fb923c; border:1px solid rgba(251,146,60,0.2); display:inline-block; padding:3px 8px; border-radius:5px; font-size:10px; font-family:'DM Mono',monospace; font-weight:600; }
+
+.viol-yes { color:#fb923c; font-weight:700; font-size:12px; }
+.viol-no { color:#8a8278; font-size:12px; }
+
+/* ── Safety goals panel ── */
+.sgpanel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px 22px;
+  margin-bottom: 18px;
+}
+
+.panel-title {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  color: #a89f92;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.panel-title::after { content:''; flex:1; height:1px; background:var(--border); }
+
+.gi {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin-bottom: 10px;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: #ddd8ce;
+  padding: 12px 14px;
+  background: var(--surface2);
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+.gi:last-child { margin-bottom: 0; }
+
+/* ── Footer ── */
+footer {
+  margin-top: 48px;
+  padding-top: 22px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 32px;
+}
+
+.footer-left { display: flex; flex-direction: column; gap: 4px; }
+
+.footer-name {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text2);
+}
+
+.footer-creds {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: #a89f92;
+  letter-spacing: 0.3px;
+  line-height: 1.6;
+  max-width: 560px;
+}
+
+.footer-standards {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: #8a8278;
+  letter-spacing: 0.5px;
+  margin-top: 2px;
+}
+
+
+
+@media(max-width:1000px){
+  .sgrid { grid-template-columns:1fr 1fr; }
+  .summary-grid { grid-template-columns:1fr 1fr; }
+  .wrap { padding:20px 16px; }
+}
+
+/* ── Disclaimer banner ── */
+.disclaimer-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(201,107,42,0.06);
+  border: 1px solid rgba(201,107,42,0.2);
+  border-radius: 10px;
+  padding: 9px 16px;
+  margin-bottom: 24px;
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: #b5afa6;
+  letter-spacing: 0.3px;
+  line-height: 1.5;
+}
+.disclaimer-bar span { color: var(--accent3); font-size: 13px; flex-shrink: 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <div class="brand-icon">
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- Lens circle -->
+    <circle cx="10" cy="10" r="6.5" stroke="#f5f0e8" stroke-width="1.8" fill="none"/>
+    <!-- Lens handle -->
+    <line x1="15" y1="15" x2="21" y2="21" stroke="#f5f0e8" stroke-width="2" stroke-linecap="round"/>
+    <!-- Risk crosshair inside lens -->
+    <circle cx="10" cy="10" r="2.5" fill="none" stroke="#e8956a" stroke-width="1.4"/>
+    <line x1="10" y1="5.5" x2="10" y2="7.2" stroke="#e8956a" stroke-width="1.2" stroke-linecap="round"/>
+    <line x1="10" y1="12.8" x2="10" y2="14.5" stroke="#e8956a" stroke-width="1.2" stroke-linecap="round"/>
+    <line x1="5.5" y1="10" x2="7.2" y2="10" stroke="#e8956a" stroke-width="1.2" stroke-linecap="round"/>
+    <line x1="12.8" y1="10" x2="14.5" y2="10" stroke="#e8956a" stroke-width="1.2" stroke-linecap="round"/>
+  </svg>
+</div>
+      <div>
+        <div class="brand-name">Risk<span>Lens</span></div>
+        <div class="brand-sub">Functional Safety &amp; SOTIF</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="pill hi">ISO 26262</div>
+      <div class="pill hi">ISO 21448</div>
+    </div>
+  </header>
+
+  <div class="disclaimer-bar">
+    <span>⚠</span>
+    AI-assisted output — results are a starting point only. Always validate S, E, C ratings and safety goals against the full operational design domain before use in any safety case.
+  </div>
+
+  <div class="input-section">
+    <div class="lbl">Pre-loaded Scenarios</div>
+    <div class="sgrid">
+      <button class="scn active" onclick="sel(0)"><span class="scn-num">SCN-001</span>Connectivity loss mid-trip at 60 km/h in urban area</button>
+      <button class="scn" onclick="sel(1)"><span class="scn-num">SCN-002</span>Camera occlusion during tunnel entry</button>
+      <button class="scn" onclick="sel(2)"><span class="scn-num">SCN-003</span>Operator distraction during active teledriving</button>
+      <button class="scn" onclick="sel(3)"><span class="scn-num">SCN-004</span>High latency spike in dense urban area</button>
+      <button class="scn" onclick="sel(4)"><span class="scn-num">SCN-005</span>System handover failure between operators</button>
+    </div>
+    <div class="lbl">Custom Scenario</div>
+    <textarea id="custom" placeholder="Describe any remote driving scenario — e.g. GPS signal loss during highway merge at 100 km/h…"></textarea>
+  </div>
+
+  <div class="tab-bar">
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('hara')"><span class="tab-icon">⚡</span>HARA — ISO 26262</button>
+      <button class="tab" onclick="switchTab('sotif')"><span class="tab-icon">🔍</span>SOTIF — ISO 21448</button>
+    </div>
+  </div>
+
+  <div class="gen-row">
+    <button class="gbtn" id="gbtn" onclick="go()">
+      <div class="spin"></div>
+      <span id="btn-label">Generate HARA</span>
+    </button>
+    <div class="status" id="status">Ready</div>
+  </div>
+
+  <div class="ebox" id="ebox"></div>
+
+  <!-- HARA Tab -->
+  <div class="tab-content active" id="tab-hara">
+    <div class="out" id="hara-out">
+      <div class="out-header">
+        <div>
+          <div class="out-title" id="hara-title"></div>
+          <div class="out-meta"><span class="out-meta-dot"></span><span id="hara-meta"></span></div>
+        </div>
+        <button class="cpbtn" onclick="cp('hara')">Copy Table</button>
+      </div>
+      <div class="summary-grid" id="hara-cards" style="display:none"></div>
+      <div class="scenario-callout" id="hara-callout"></div>
+      <div class="twrap">
+        <table>
+          <thead><tr>
+            <th>Intended Function<span class="tip"><strong>Intended Function</strong>The specific function the item is designed to perform during normal operation, per ISO 26262-3 Clause 5 item definition.</span></th>
+            <th>Malfunction<span class="tip"><strong>Malfunction</strong>How the intended function deviates from its specified behaviour — by omission, commission, or degradation.</span></th>
+            <th>Operational Situation<span class="tip"><strong>Operational Situation — ISO 26262-3 §3.100</strong>The driving or operational context used to determine exposure and assess risk in combination with the hazard.</span></th>
+            <th>Hazard<span class="tip"><strong>Hazard — ISO 26262 §3.74</strong>The potential source of harm caused by malfunctioning behaviour of the item. Expressed as physical vehicle behaviour only — no causes or consequences.</span></th>
+            <th>Hazardous Event<span class="tip"><strong>Hazardous Event — ISO 26262 §3.75</strong>Combination of a hazard with an operational situation that can lead to harm.</span></th>
+            <th>S<span class="tip"><strong>Severity — Annex B Table B.1</strong>S0: No injuries. S1: Light to moderate. S2: Severe to life-threatening (survival probable). S3: Life-threatening to fatal (survival uncertain).</span></th>
+            <th>S — Rationale<span class="tip"><strong>Severity Rationale</strong>Justification referencing injury type, affected road users, and ISO 26262-3 Annex B Table B.1 criteria.</span></th>
+            <th>E<span class="tip"><strong>Exposure — Annex B Table B.2</strong>Assessed by frequency or duration. E0: Incredible. E1: Very low (&lt;1%). E2: Low (1–10%). E3: Medium (10–50%). E4: High (&gt;50% of driving time).</span></th>
+            <th>E — Rationale<span class="tip"><strong>Exposure Rationale</strong>States whether frequency or duration was used as basis, and justifies the E class per Annex B Table B.2.</span></th>
+            <th>C<span class="tip"><strong>Controllability — Annex B Table B.3</strong>C0: Controllable in general. C1: Simply controllable (&gt;99%). C2: Normally controllable (&gt;90%). C3: Difficult or uncontrollable (&lt;90%).</span></th>
+            <th>C — Rationale<span class="tip"><strong>Controllability Rationale</strong>References who has control authority, reaction time available, and Annex B Table B.3 criteria.</span></th>
+            <th>ASIL<span class="tip"><strong>ASIL — ISO 26262 §3.6</strong>Derived from S × E × C per Annex B Table B.1. QM = no safety requirement. A–D = increasing integrity, D being most stringent.</span></th>
+            <th>Safety Goal<span class="tip"><strong>Safety Goal — ISO 26262-3 §7</strong>Top-level safety requirement derived from HARA. Must be imperative, measurable, and free of implementation constraints.</span></th>
+            <th>Safe State<span class="tip"><strong>Safe State — ISO 26262 §3.131</strong>The operating mode with acceptable risk level, reached after fault or hazard detection.</span></th>
+            <th>Fail-Safe / Fail-Op<span class="tip"><strong>Fail-Safe / Fail-Operational</strong>Fail-Safe: transitions to safe state on fault. Fail-Operational: continues at reduced capability. Choice depends on ASIL and safety goal.</span></th>
+            <th>Mitigation<span class="tip"><strong>Mitigation Measure</strong>Key technical measure to reduce risk. May include redundancy, monitoring, diagnostic coverage, or design constraints.</span></th>
+          </tr></thead>
+          <tbody id="hara-body"></tbody>
+        </table>
+      </div>
+      <div class="sgpanel">
+        <div class="panel-title">Derived Safety Goals</div>
+        <div id="hara-goals"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SOTIF Tab -->
+  <div class="tab-content" id="tab-sotif">
+    <div class="out" id="sotif-out">
+      <div class="out-header">
+        <div>
+          <div class="out-title" id="sotif-title"></div>
+          <div class="out-meta"><span class="out-meta-dot"></span><span id="sotif-meta"></span></div>
+        </div>
+        <button class="cpbtn" onclick="cp('sotif')">Copy Table</button>
+      </div>
+      <div class="summary-grid" id="sotif-cards"></div>
+      <div class="scenario-callout" id="sotif-callout"></div>
+      <div class="twrap">
+        <table>
+          <thead><tr>
+            <th>Layer<span class="tip"><strong>Triggering Condition Layer</strong>ENV = Environmental. SYS = System. HUM = Human/Operator.</span></th>
+            <th>Triggering Condition<span class="tip"><strong>Triggering Condition — ISO 21448 §3.25</strong>A condition that, combined with the intended functionality, can lead to unsafe behaviour.</span></th>
+            <th>Description<span class="tip"><strong>Description</strong>What causes this condition and how it manifests in the remote driving operational context.</span></th>
+            <th>Known / Unknown<span class="tip"><strong>Known vs Unknown — ISO 21448 §5</strong>Known: anticipated during design. Unknown: not anticipated — requires discovery through validation testing.</span></th>
+            <th>Unsafe Outcome<span class="tip"><strong>Unsafe Behaviour — ISO 21448 §3.27</strong>Behaviour that leads to unreasonable risk even when the system functions as intended.</span></th>
+            <th>Risk<span class="tip"><strong>Risk Level — ISO 21448 §8</strong>Combined likelihood and severity assessment relative to SOTIF acceptance criteria.</span></th>
+            <th>SOTIF Violation?<span class="tip"><strong>SOTIF Violation — ISO 21448 §3.22</strong>Harm arising from intended functionality of a correctly functioning system — distinct from ISO 26262 faults.</span></th>
+            <th>Quadrant<span class="tip"><strong>ISO 21448 Four-Quadrant Classification</strong>Q1: Known+Unsafe → eliminate in design. Q2: Unknown+Unsafe → discover through testing. Q3: Known+Safe → monitor. Q4: Unknown+Safe → residual risk.</span></th>
+            <th>Recommended Action<span class="tip"><strong>Recommended Action — ISO 21448 §8–9</strong>Design change (Q1), validation campaign (Q2), monitoring strategy (Q3), or residual risk acceptance (Q4).</span></th>
+          </tr></thead>
+          <tbody id="sotif-body"></tbody>
+        </table>
+      </div>
+      <div class="sgpanel">
+        <div class="panel-title">SOTIF Assessment Summary</div>
+        <div id="sotif-summary"></div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-left">
+      <div class="footer-name">Jyohan Joglekar</div>
+      <div class="footer-creds">Functional Safety &amp; Cybersecurity Consultant · TÜV Rheinland Certified FSE (ISO 26262) · UL Certified Automotive Cybersecurity Engineer · ASPICE Provisional Assessor</div>
+      <div class="footer-standards">ISO 26262 · ISO 21448 · ISO/SAE 21434</div>
+    </div>
+
+  </footer>
+</div>
+
+<script>
+const PROXY = 'https://hara-proxy.jyohannj.workers.dev/';
+
+const SCNS = [
+  "Remote driving vehicle loses connectivity mid-trip while traveling at 60 km/h in a dense urban area with pedestrians and intersections present",
+  "Forward-facing camera is occluded as vehicle enters a tunnel, causing sudden loss of visual perception for the remote operator",
+  "Remote operator becomes distracted or inattentive during an active teledriving session with the vehicle in motion in urban traffic",
+  "Communication latency spikes above safe operational threshold in a dense urban area while vehicle navigates complex intersections",
+  "System handover between remote operators fails — vehicle is temporarily without active operator control during transition"
+];
+const LBLS = [
+  "SCN-001: Connectivity Loss at 60 km/h Urban",
+  "SCN-002: Camera Occlusion in Tunnel Entry",
+  "SCN-003: Operator Distraction During Teledriving",
+  "SCN-004: High Latency Spike — Dense Urban",
+  "SCN-005: Operator Handover Failure"
+];
+
+let idx = 0, activeTab = 'hara';
+
+function sel(i) {
+  idx = i;
+  document.querySelectorAll('.scn').forEach((b,j) => b.classList.toggle('active', i===j));
+  document.getElementById('custom').value = '';
+}
+
+function switchTab(tab) {
+  activeTab = tab;
+  document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', (i===0&&tab==='hara')||(i===1&&tab==='sotif')));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  document.getElementById('btn-label').textContent = tab==='hara' ? 'Generate HARA' : 'Generate SOTIF Analysis';
+}
+
+function st(msg,cls) { const e=document.getElementById('status'); e.textContent=msg; e.className='status '+(cls||''); }
+function showErr(msg) { const e=document.getElementById('ebox'); e.innerHTML=msg; e.className='ebox show'; }
+function clearErr() { document.getElementById('ebox').className='ebox'; }
+
+function ab(asil) { const c=(asil||'QM').replace(/\s/g,''); return `<span class="ab a${c}">${asil||'QM'}</span>`; }
+function layerBadge(l) { const u=(l||'').toUpperCase(); if(u.includes('ENV')) return `<span class="layer-E">ENV</span>`; if(u.includes('SYS')) return `<span class="layer-S">SYS</span>`; return `<span class="layer-H">HUM</span>`; }
+function knownBadge(v) { return v==='Known'?`<span class="known">Known</span>`:`<span class="unknown">Unknown</span>`; }
+function riskBadge(v) { if(v==='High') return `<span class="risk-H">High</span>`; if(v==='Medium') return `<span class="risk-M">Medium</span>`; return `<span class="risk-L">Low</span>`; }
+
+function getScenario() { return document.getElementById('custom').value.trim() || SCNS[idx]; }
+function getLabel() { const c=document.getElementById('custom').value.trim(); return c?(c.length>70?c.substring(0,70)+'…':c):LBLS[idx]; }
+
+function renderHARA(data, label) {
+  document.getElementById('hara-title').textContent = label;
+  document.getElementById('hara-meta').textContent = `${data.hazards.length} hazards identified · ISO 26262 Part 3 · ${new Date().toLocaleTimeString()}`;
+
+  // Scenario callout
+  const callout = document.getElementById('hara-callout');
+  callout.style.display = 'block';
+  callout.innerHTML = `<strong>Scenario Analysed</strong>${getScenario()}`;
+
+  // Summary cards
+  const h = data.hazards || [];
+  const asilD = h.filter(x=>(x.ASIL||x.asil)==='D').length;
+  const asilC = h.filter(x=>(x.ASIL||x.asil)==='C').length;
+  const highest = ['D','C','B','A'].find(l=>h.some(x=>(x.ASIL||x.asil)===l)) || 'QM';
+  const cards = document.getElementById('hara-cards');
+  cards.style.display = 'grid';
+  cards.innerHTML = `
+    <div class="scard"><div class="card-label">Total Hazards</div><div class="card-value">${h.length}</div></div>
+    <div class="scard red"><div class="card-label">Highest ASIL</div><div class="card-value red">${highest}</div></div>
+    <div class="scard red"><div class="card-label">ASIL D Items</div><div class="card-value red">${asilD}</div></div>
+    <div class="scard orange"><div class="card-label">ASIL C Items</div><div class="card-value orange">${asilC}</div></div>`;
+
+  const tb = document.getElementById('hara-body'); tb.innerHTML='';
+  h.forEach(r => {
+    const tr = document.createElement('tr');
+    tr.className = `asil-${(r.ASIL||r.asil||'QM').replace(/\s/g,'')}`;
+    tr.innerHTML = `<td class="bold">${r.intended_function||''}</td><td>${r.malfunction||''}</td><td>${r.operational_situation||''}</td><td class="bold">${r.hazard||''}</td><td>${r.hazardous_event||''}</td><td class="rc">${r.S??''}</td><td class="rat">${r.S_rationale||''}</td><td class="rc">${r.E??''}</td><td class="rat">${r.E_rationale||''}</td><td class="rc">${r.C??''}</td><td class="rat">${r.C_rationale||''}</td><td class="rc">${ab(r.ASIL||r.asil)}</td><td>${r.safety_goal||''}</td><td>${r.safe_state||''}</td><td>${r.fail_behavior||''}</td><td>${r.mitigation||''}</td>`;
+    tb.appendChild(tr);
+  });
+
+  const g = document.getElementById('hara-goals'); g.innerHTML='';
+  h.forEach(r => {
+    if(!r.safety_goal) return;
+    const d = document.createElement('div'); d.className='gi';
+    d.innerHTML = `<span style="flex-shrink:0;margin-top:2px">${ab(r.ASIL||r.asil)}</span><span>${r.safety_goal}</span>`;
+    g.appendChild(d);
+  });
+
+  document.getElementById('hara-out').className = 'out show';
+}
+
+function renderSOTIF(data, label) {
+  document.getElementById('sotif-title').textContent = label;
+  const tcs = data.triggering_conditions || [];
+  document.getElementById('sotif-meta').textContent = `${tcs.length} triggering conditions · ISO 21448 · ${new Date().toLocaleTimeString()}`;
+
+  // Scenario callout
+  const callout = document.getElementById('sotif-callout');
+  callout.style.display = 'block';
+  callout.innerHTML = `<strong>Scenario Analysed</strong>${getScenario()}`;
+
+  const unknown = tcs.filter(t=>t.known_unknown==='Unknown').length;
+  const high = tcs.filter(t=>t.risk==='High').length;
+  const viol = tcs.filter(t=>t.sotif_violation===true||t.sotif_violation==='Yes').length;
+  document.getElementById('sotif-cards').innerHTML = `
+    <div class="scard"><div class="card-label">Triggering Conditions</div><div class="card-value">${tcs.length}</div></div>
+    <div class="scard orange"><div class="card-label">Unknown Conditions</div><div class="card-value orange">${unknown}</div></div>
+    <div class="scard red"><div class="card-label">High Risk</div><div class="card-value red">${high}</div></div>
+    <div class="scard red"><div class="card-label">SOTIF Violations</div><div class="card-value red">${viol}</div></div>`;
+
+  const tb = document.getElementById('sotif-body'); tb.innerHTML='';
+  tcs.forEach(r => {
+    const tr = document.createElement('tr');
+    const v = r.sotif_violation===true||r.sotif_violation==='Yes';
+    tr.innerHTML = `<td class="center">${layerBadge(r.layer)}</td><td class="bold">${r.triggering_condition||''}</td><td>${r.description||''}</td><td class="center">${knownBadge(r.known_unknown)}</td><td>${r.unsafe_outcome||''}</td><td class="center">${riskBadge(r.risk)}</td><td class="center"><span class="${v?'viol-yes':'viol-no'}">${v?'⚠ Yes':'No'}</span></td><td class="center" style="font-family:'DM Mono',monospace;font-size:11px;color:var(--accent3)">${r.quadrant||''}</td><td>${r.recommended_action||''}</td>`;
+    tb.appendChild(tr);
+  });
+
+  const s = document.getElementById('sotif-summary'); s.innerHTML='';
+  if(data.summary) {
+    const d = document.createElement('div');
+    d.style.cssText = 'font-size:13.5px;color:#ddd8ce;line-height:1.7';
+    d.textContent = data.summary;
+    s.appendChild(d);
+  }
+
+  document.getElementById('sotif-out').className = 'out show';
+}
+
+const HARA_SYS = `You are a certified Functional Safety Engineer (TÜV Rheinland) specializing in ISO 26262 and ISO 21448 for autonomous and remote driving systems.
+
+Perform a rigorous HARA per ISO 26262 Part 3 and Annex B.
+
+DEFINITIONS:
+- intended_function: What the item does in normal operation (concise)
+- malfunction: How the intended function fails or deviates
+- operational_situation: The driving/operational context (ISO 26262-3 §3.100)
+- hazard (ISO 26262 §3.74): Malfunctioning behaviour of the item — max 6 words, physical, no causes/consequences. Examples: "Unintended vehicle acceleration", "Loss of steering control"
+- hazardous_event (ISO 26262 §3.75): hazard + operational situation combined
+
+SEVERITY per Annex B Table B.1: S0=no injury, S1=light/moderate, S2=severe/life-threatening (survival probable), S3=life-threatening/fatal
+S_rationale: Reference injury class, affected parties, Annex B Table B.1 criteria
+
+EXPOSURE per Annex B Table B.2 — assess by FREQUENCY or DURATION:
+E0=incredible, E1=very low(<1%), E2=low(1-10%), E3=medium(10-50%), E4=high(>50%)
+E_rationale: State frequency or duration basis, justify E class per Annex B Table B.2
+
+CONTROLLABILITY per Annex B Table B.3:
+C0=controllable in general, C1=simply controllable(>99%), C2=normally controllable(>90%), C3=difficult/uncontrollable(<90%)
+C_rationale: Reference control authority, reaction time, Annex B Table B.3 criteria
+
+ASIL: S3+E4+C3=D, S3+E4+C2=D, S3+E4+C1=C, S3+E3+C3=D, S3+E3+C2=C, S3+E3+C1=B, S3+E2+C3=B, S3+E2+C2=A, S3+E1+C3=A, S2+E4+C3=C, S2+E4+C2=B, S2+E4+C1=A, S2+E3+C3=B, S2+E3+C2=A, S2+E2+C3=A, all others=QM
+
+safety_goal: Imperative, measurable, not solution-specific
+safe_state: Specific vehicle state eliminating/mitigating the hazard
+fail_behavior: Fail-safe or fail-operational with brief justification
+mitigation: Key technical mitigation measure
+
+Return 4-6 hazards as ONLY raw JSON, no markdown, no preamble:
+{"hazards":[{"intended_function":"...","malfunction":"...","operational_situation":"...","hazard":"...","hazardous_event":"...","S":3,"S_rationale":"...","E":4,"E_rationale":"...","C":3,"C_rationale":"...","ASIL":"D","safety_goal":"...","safe_state":"...","fail_behavior":"...","mitigation":"..."}]}`;
+
+const SOTIF_SYS = `You are a certified Functional Safety Engineer specializing in ISO 21448 (SOTIF) for remote driving and autonomous vehicle systems.
+
+Perform a SOTIF Triggering Condition Analysis per ISO 21448 for the given remote driving scenario.
+
+Identify 8-12 triggering conditions across THREE layers:
+1. Environmental — weather, lighting, road geometry, infrastructure, other road users
+2. System — latency, bandwidth, sensor degradation, connectivity, processing delays
+3. Human/Operator — fatigue, cognitive load, distraction, situational awareness degradation
+
+For each provide:
+- layer: "Environmental", "System", or "Human/Operator"
+- triggering_condition: Short name
+- description: What causes this and how it manifests
+- known_unknown: "Known" or "Unknown" per ISO 21448 §5
+- unsafe_outcome: Unsafe behaviour even with correctly functioning system
+- risk: "High", "Medium", or "Low"
+- sotif_violation: true if harm occurs with correctly functioning system
+- quadrant: Q1 (Known+Unsafe), Q2 (Unknown+Unsafe), Q3 (Known+Safe), Q4 (Unknown+Safe)
+- recommended_action: Design change / validation scenario / monitoring / residual risk acceptance
+
+Also provide "summary": 2-3 sentences on overall SOTIF risk profile and primary recommended focus.
+
+Return ONLY raw JSON, no markdown:
+{"triggering_conditions":[{"layer":"...","triggering_condition":"...","description":"...","known_unknown":"...","unsafe_outcome":"...","risk":"...","sotif_violation":true,"quadrant":"Q1","recommended_action":"..."}],"summary":"..."}`;
+
+async function go() {
+  const scenario = getScenario();
+  const label = getLabel();
+  const isHARA = activeTab === 'hara';
+
+  clearErr();
+  document.getElementById(isHARA ? 'hara-out' : 'sotif-out').className = 'out';
+
+  const btn = document.getElementById('gbtn');
+  btn.disabled = true;
+  btn.className = 'gbtn loading';
+
+  // Loading messages
+  const msgs = isHARA
+    ? ['Identifying hazards…','Calculating ASIL ratings…','Deriving safety goals…','Finalising safety concepts…']
+    : ['Scanning triggering conditions…','Classifying known vs unknown…','Mapping ISO 21448 quadrants…','Building SOTIF catalogue…'];
+  let mi = 0;
+  st(msgs[0], 'on');
+  const msgInterval = setInterval(() => { mi = (mi+1) % msgs.length; st(msgs[mi], 'on'); }, 3500);
+
+  try {
+    const res = await fetch(PROXY, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-5',
+        max_tokens: 3500,
+        system: isHARA ? HARA_SYS : SOTIF_SYS,
+        messages: [{ role: 'user', content: `Perform ${isHARA?'HARA':'SOTIF triggering condition analysis'} for: ${scenario}` }]
+      })
+    });
+
+    // Stop interval as soon as we have a response
+    clearInterval(msgInterval);
+
+    if(!res.ok) throw new Error(`Proxy error ${res.status}`);
+    const data = await res.json();
+    if(data.error) throw new Error(data.error.message || JSON.stringify(data.error));
+
+    const text = data.content?.[0]?.text || '';
+    if(!text) throw new Error('Empty response. Please try again.');
+
+    let parsed;
+    try { parsed = JSON.parse(text.replace(/```json|```/g,'').trim()); }
+    catch(e) {
+      const m = text.match(/\{[\s\S]*\}/);
+      if(m) { try { parsed = JSON.parse(m[0]); } catch(e2) { throw new Error('Could not parse response.'); } }
+      else throw new Error('Unexpected response format.');
+    }
+
+    if(isHARA) {
+      if(!parsed?.hazards?.length) throw new Error('No hazards returned. Try again.');
+      renderHARA(parsed, label);
+      st(`Complete — ${parsed.hazards.length} hazards identified`, 'ok');
+    } else {
+      if(!parsed?.triggering_conditions?.length) throw new Error('No triggering conditions returned. Try again.');
+      renderSOTIF(parsed, label);
+      st(`Complete — ${parsed.triggering_conditions.length} triggering conditions identified`, 'ok');
+    }
+
+  } catch(e) {
+    clearInterval(msgInterval);
+    st('Error', 'err');
+    showErr(`<strong>Error:</strong> ${e.message}<br><br>Check: Cloudflare Worker deployed · ANTHROPIC_API_KEY set · Account has credits`);
+  } finally {
+    btn.disabled = false;
+    btn.className = 'gbtn';
+  }
+}
+
+function cp(type) {
+  let rows = [];
+  if(type === 'hara') {
+    rows = [['Intended Function','Malfunction','Operational Situation','Hazard','Hazardous Event','S','S-Rationale','E','E-Rationale','C','C-Rationale','ASIL','Safety Goal','Safe State','Fail-Safe/Fail-Op','Mitigation'].join('\t')];
+    document.querySelectorAll('#hara-body tr').forEach(tr => { rows.push([...tr.querySelectorAll('td')].map(td=>td.textContent.trim()).join('\t')); });
+  } else {
+    rows = [['Layer','Triggering Condition','Description','Known/Unknown','Unsafe Outcome','Risk','SOTIF Violation','Quadrant','Recommended Action'].join('\t')];
+    document.querySelectorAll('#sotif-body tr').forEach(tr => { rows.push([...tr.querySelectorAll('td')].map(td=>td.textContent.trim()).join('\t')); });
+  }
+  navigator.clipboard.writeText(rows.join('\n')).then(() => {
+    document.querySelectorAll('.cpbtn').forEach(b => { b.textContent='Copied ✓'; setTimeout(()=>b.textContent='Copy Table',2000); });
+  });
+}
+</script>
+</body>
+</html>
